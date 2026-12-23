@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Local stack runtime — created when a compose stack runs (e.g. ./data with act_runner's
+# .runner registration). It lives on the Periphery host, never in git.
+stacks/*/data/
+
+# Local env files. Stack env (incl. secrets) comes from Komodo Variables at deploy time,
+# interpolated as [[variable]] in config/*.toml — never commit real values.
+.env
+*.env
+!*.env.example
+!*.enc.env

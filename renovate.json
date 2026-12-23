@@ -1,0 +1,64 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabled": true,
+  "extends": ["config:best-practices"],
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Renovate Dashboard",
+  "assignees": ["gorilka"],
+  "labels": ["renovate"],
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "1 days",
+  "hostRules": [
+    { "matchHost": "docker.io", "concurrentRequestLimit": 2 },
+    { "matchHost": "ghcr.io", "concurrentRequestLimit": 2 },
+    { "matchHost": "gcr.io", "concurrentRequestLimit": 2 },
+    { "matchHost": "lscr.io", "concurrentRequestLimit": 2 }
+  ],
+  "packageRules": [
+    {
+      "description": "Stateful images with breaking changes between ANY non-patch versions — block minor+major",
+      "matchPackageNames": [
+        "/influxdb/", "/mysql/", "/mongo/", "/elasticsearch/",
+        "/keydb/", "/rabbitmq/", "/mariadb/", "/etcd/"
+      ],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "Stateful images with breaking changes between major versions — block major",
+      "matchPackageNames": [
+        "/couchdb/", "/redis/", "/valkey/", "/postgres/", "/postgis/",
+        "/pgadmin/", "/clickhouse/", "/grafana/", "/ferretdb/"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Per-stack grouping — minor/patch",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Stack: {{packageFileDir}} (Updates)",
+      "groupSlug": "stack-{{packageFileDir}}-minor-patch",
+      "addLabels": ["{{updateType}}"]
+    },
+    {
+      "description": "Per-stack grouping — pins/digests",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "groupName": "Stack: {{packageFileDir}} (Pins)",
+      "groupSlug": "stack-{{packageFileDir}}-pins",
+      "addLabels": ["{{updateType}}"]
+    },
+    {
+      "description": "Major upgrades — individual PR per image",
+      "matchManagers": ["docker-compose"],
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"]
+    },
+    {
+      "description": "Linuxserver.io tag parsing",
+      "matchPackageNames": ["/^(ghcr\\.io|lscr\\.io)\\/linuxserver\\//"],
+      "versioning": "regex:^(?<compatibility>.*?)-(?<major>v?\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)[\\.-]*r?(?<build>\\d+)*-*r?(?<release>\\w+)*"
+    }
+  ]
+}
