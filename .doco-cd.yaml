@@ -3,9 +3,18 @@
 # must match the managed Compose project and service so doco-cd recognises
 # the stack as its own after the bootstrap.
 ---
+name: traefik
+working_dir: docker/traefik
+compose_files:
+  - compose.yaml
+  - compose.file.yaml
+timeout: 120
+---
 name: doco-cd
 working_dir: docker/doco-cd
 compose_files: [compose.yaml]
 timeout: 120
+depends_on:
+  - traefik
 env_files:
   - .enc.env

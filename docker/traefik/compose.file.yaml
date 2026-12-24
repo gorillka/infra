@@ -1,0 +1,10 @@
+services:
+  traefik:
+    environment:
+      CF_DNS_API_TOKEN_FILE: /run/secrets/cf_dns_api_token
+    secrets:
+      - cf_dns_api_token
+
+secrets:
+  cf_dns_api_token:
+    file: ./cf-dns-api-token.enc.txt
