@@ -11,6 +11,12 @@ compose_files:
   - compose.yaml
   - compose.file.yaml
 timeout: 120
+reconciliation:
+  enabled: true
+  restart_timeout: 60
+  events:
+    - destroy
+    - unhealthy
 ---
 name: doco-cd
 working_dir: docker/doco-cd
@@ -39,3 +45,12 @@ compose_files:
 timeout: 120
 env_files:
   - remote:.enc.env
+reconciliation:
+  enabled: true
+  restart_timeout: 60
+  events:
+    - die
+    - destroy
+    - stop
+    - kill
+    - unhealthy
