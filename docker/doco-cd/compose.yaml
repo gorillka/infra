@@ -1,0 +1,75 @@
+services:
+  doco-cd:
+    # Pin by tag + digest and let Renovate open the bump PR.
+    # A moving tag like "latest" turns every restart into an unreviewed upgrade.
+    image: ghcr.io/kimdre/doco-cd:0.144.0
+    container_name: doco-cd
+    restart: unless-stopped
+
+    # No container_name or host ports lets auto use scale_out for a
+    # zero-downtime handover. If either is required, auto uses applier instead.
+    # Reach the API through a reverse proxy on this network.
+
+    environment:
+      TZ: Europe/Kyiv
+      SELF_UPDATE_ENABLED: "true"
+      SELF_UPDATE_STRATEGY: auto
+      POLL_CONFIG: |
+        - url: ${REPO_URL}
+          reference: main
+          interval: 14400
+      SOPS_AGE_KEY_FILE: /run/secrets/sops_age_key
+      # Private repository: uncomment these two lines, the "secrets" lines below
+      # and the top-level "secrets" block. See the Getting Started guide.
+      # GIT_AUTH_DOMAINS lists the hosts that receive the token.
+      GIT_AUTH_DOMAINS_FILE: /run/secrets/git_auth_domains
+      WEBHOOK_SECRET_FILE: /run/secrets/webhook_secret
+
+    networks:
+      proxy:
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+
+    # The health gate decides whether the new version is kept. Without a
+    # healthcheck doco-cd falls back to running `doco-cd healthcheck` inside
+    # the new container, which is slower and less precise.
+    healthcheck: # runs the image's built-in /healthcheck command
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+    secrets:
+      - git_auth_domains
+      - sops_age_key
+      - webhook_secret
+
+    labels:
+      - dockhand.tags=devops
+
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+
+      - traefik.http.routers.doco-cd.rule=Host(`${DOCO_CD_DOMAIN}`)
+      - traefik.http.routers.doco-cd.entrypoints=websecure
+      - traefik.http.routers.doco-cd.tls.certresolver=cloudflare
+      - traefik.http.services.doco-cd.loadbalancer.server.port=80
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:
+    name: doco-cd_data
+
+# Path of the token file.
+secrets:
+  sops_age_key:
+    file: /etc/age/sops_age_key.txt
+  git_auth_domains:
+    file: ./git-auth-domains.enc.txt
+  webhook_secret:
+    file: ./webhook-secret.enc.txt
