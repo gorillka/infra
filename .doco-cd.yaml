@@ -21,3 +21,11 @@ depends_on:
   - traefik
 env_files:
   - .enc.env
+---
+name: netbird-clients
+repository_url: https://gitea.gorilka.com/SkyNet/netbird-client.git
+reference: main
+working_dir: .
+compose_files:
+  - compose.both.yaml
+timeout: 120
