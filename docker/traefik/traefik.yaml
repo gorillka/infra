@@ -62,6 +62,14 @@ certificatesResolvers:
 accessLog:
   filePath: /var/log/traefik/access.log
   format: json
+  filters:
+    statusCodes:
+      - "400-599"
+    retryAttempts: true
+    minDuration: "2s"
+  fields:
+    queryParameters:
+      defaultMode: drop
 
 log:
   format: json
