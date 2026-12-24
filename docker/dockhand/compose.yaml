@@ -1,0 +1,17 @@
+services:
+  bootstrap-dockhand:
+    image: fnsys/dockhand:latest
+    container_name: bootstrap-dockhand
+    environment:
+      FEAT_BACKUPS_ENABLED: true
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY}
+    ports:
+      - 127.0.0.1:3000:3000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /mnt/dockhand-restic:/app/data/backups:ro
+      - data:/app/data
+
+volumes:
+  data:
+    name: bootstrap-dockhand_data

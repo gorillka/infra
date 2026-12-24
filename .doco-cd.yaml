@@ -18,3 +18,10 @@ depends_on:
   - traefik
 env_files:
   - .enc.env
+---
+name: bootstrap-dockhand
+working_dir: docker/dockhand
+compose_files: [compose.yaml]
+timeout: 120
+env_files:
+  - encryption.enc.env
