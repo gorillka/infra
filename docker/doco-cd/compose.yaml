@@ -47,7 +47,9 @@ services:
       - webhook_secret
 
     labels:
-      - dockhand.tags=devops
+      - dockhand.tags=cd,devops
+      - dockhand.update=false
+      - dockhand.adopt=false
 
       - traefik.enable=true
       - traefik.docker.network=proxy
